@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { ArrowLeft, ShoppingCart, Heart, Share2, Check } from 'lucide-react';
+import { ArrowLeft, Share2, Check } from 'lucide-react';
 import Link from 'next/link';
 import { getProductById, PRODUCTS } from '@/data/products';
 import { formatPrice } from '@/lib/utils';
 import type { Metadata } from 'next';
+import { ProductActions } from '@/components/ProductActions';
 
 interface ProductPageProps {
   params: {
@@ -137,18 +138,13 @@ export default function ProductPage({ params }: ProductPageProps) {
             </div>
 
             {/* Actions */}
-            <div className="flex gap-4">
-              <button className="flex-1 rounded-full bg-neutral-900 px-8 py-4 font-semibold text-white transition-all hover:bg-neutral-800 active:scale-95 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100">
+            <div className="space-y-4">
+              <ProductActions product={product} />
+              <button className="w-full rounded-full border border-neutral-300 p-4 transition-all hover:bg-neutral-100 active:scale-95 dark:border-neutral-600 dark:hover:bg-neutral-800">
                 <span className="flex items-center justify-center gap-2">
-                  <ShoppingCart size={20} />
-                  Añadir al carrito
+                  <Share2 size={20} />
+                  Compartir
                 </span>
-              </button>
-              <button className="rounded-full border border-neutral-300 p-4 transition-all hover:bg-neutral-100 active:scale-95 dark:border-neutral-600 dark:hover:bg-neutral-800">
-                <Heart size={20} />
-              </button>
-              <button className="rounded-full border border-neutral-300 p-4 transition-all hover:bg-neutral-100 active:scale-95 dark:border-neutral-600 dark:hover:bg-neutral-800">
-                <Share2 size={20} />
               </button>
             </div>
 

@@ -3,10 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { ShoppingBag, Menu, X } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
+import { useCart } from '@/context/CartContext';
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { totalItems, openCart } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -15,6 +17,18 @@ export const Header: React.FC = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMobileMenuOpen]);
 
   return (
     <header
@@ -46,11 +60,17 @@ export const Header: React.FC = () => {
         {/* Actions */}
         <div className="flex items-center space-x-4">
           <ThemeToggle />
-          <button className="relative text-neutral-900 transition-colors hover:text-neutral-600 dark:text-white dark:hover:text-neutral-400">
+          <button 
+            onClick={openCart}
+            className="relative text-neutral-900 transition-colors hover:text-neutral-600 dark:text-white dark:hover:text-neutral-400"
+            aria-label={`Carrito de compras (${totalItems} items)`}
+          >
             <ShoppingBag size={22} strokeWidth={1.5} />
-            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-black text-[10px] text-white dark:bg-white dark:text-black">
-              0
-            </span>
+            {totalItems > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-black text-[10px] text-white dark:bg-white dark:text-black">
+                {totalItems}
+              </span>
+            )}
           </button>
           <button
             className="text-neutral-900 dark:text-white md:hidden"
@@ -62,33 +82,52 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu Overlay & Content */}
       {isMobileMenuOpen && (
-        <div className="animate-fade-in absolute left-0 top-full w-full border-t border-neutral-100 bg-white p-6 shadow-lg dark:border-neutral-800 dark:bg-neutral-900 md:hidden">
-          <nav className="flex flex-col space-y-4">
-            <a
-              href="#catalogo"
-              className="text-lg font-medium text-neutral-900 dark:text-white"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Catálogo
-            </a>
-            <a
-              href="#colecciones"
-              className="text-lg font-medium text-neutral-900 dark:text-white"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Colecciones
-            </a>
-            <a
-              href="#nosotros"
-              className="text-lg font-medium text-neutral-900 dark:text-white"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Nosotros
-            </a>
-          </nav>
-        </div>
+        <>
+          {/* Overlay */}
+          <div
+            className="fixed inset-0 top-[72px] z-30 bg-black/50 backdrop-blur-sm md:hidden"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          
+          {/* Menu */}
+          <div className="fixed left-0 right-0 top-[72px] z-40 animate-slide-down border-t border-neutral-100 bg-white p-6 shadow-lg dark:border-neutral-800 dark:bg-neutral-900 md:hidden">
+            <nav className="flex flex-col space-y-4">
+              <a
+                href="#catalogo"
+                className="text-lg font-medium text-neutral-900 transition-colors hover:text-neutral-600 dark:text-white dark:hover:text-neutral-300"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Catálogo
+              </a>
+              <a
+                href="#colecciones"
+                className="text-lg font-medium text-neutral-900 transition-colors hover:text-neutral-600 dark:text-white dark:hover:text-neutral-300"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Colecciones
+              </a>
+              <a
+                href="#nosotros"
+                className="text-lg font-medium text-neutral-900 transition-colors hover:text-neutral-600 dark:text-white dark:hover:text-neutral-300"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Nosotros
+              </a>
+              <div className="pt-4 border-t border-neutral-200 dark:border-neutral-700">
+                <a
+                  href="#contacto"
+                  className="block rounded-full bg-neutral-900 py-3 text-center font-semibold text-white transition-all hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Contactar
+                </a>
+              </div>
+            </nav>
+          </div>
+        </>
       )}
     </header>
   );

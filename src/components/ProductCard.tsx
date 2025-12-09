@@ -5,11 +5,16 @@ import Image from 'next/image';
 import { ShoppingCart } from 'lucide-react';
 import type { ProductCardProps } from '@/types';
 import { formatPrice } from '@/lib/utils';
+import { useCart } from '@/context/CartContext';
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = false }) => {
-  const handleAddToCart = () => {
-    // TODO: Implement cart functionality
-    console.log('Added to cart:', product.name);
+  const { addItem, openCart } = useCart();
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem(product);
+    openCart();
   };
 
   return (
