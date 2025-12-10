@@ -1,6 +1,37 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { ProductCard } from '../ProductCard';
 import type { Product } from '@/types';
+
+// Mock CartContext
+const mockAddItem = jest.fn();
+const mockOpenCart = jest.fn();
+
+jest.mock('@/context/CartContext', () => ({
+  useCart: () => ({
+    addItem: mockAddItem,
+    openCart: mockOpenCart,
+  }),
+}));
+
+// Mock WishlistContext
+const mockAddToWishlist = jest.fn();
+const mockRemoveFromWishlist = jest.fn();
+const mockIsInWishlist = jest.fn();
+
+jest.mock('@/context/WishlistContext', () => ({
+  useWishlist: () => ({
+    addToWishlist: mockAddToWishlist,
+    removeFromWishlist: mockRemoveFromWishlist,
+    isInWishlist: mockIsInWishlist,
+    items: [],
+    itemCount: 0,
+  }),
+}));
+
+// Mock ThemeToggle
+jest.mock('../ThemeToggle', () => ({
+  ThemeToggle: () => <div>Theme Toggle Mock</div>,
+}));
 
 const mockProduct: Product = {
   id: '1',
@@ -13,6 +44,9 @@ const mockProduct: Product = {
 };
 
 describe('ProductCard', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
   it('should render product name', () => {
     render(<ProductCard product={mockProduct} />);
     expect(screen.getByText('Test Product')).toBeInTheDocument();
@@ -61,5 +95,27 @@ describe('ProductCard', () => {
     const { container } = render(<ProductCard product={mockProduct} />);
     const card = container.querySelector('.group');
     expect(card).toBeInTheDocument();
+  });
+
+  it('should render add to cart button', () => {
+    render(<ProductCard product={mockProduct} />);
+    const addButton = screen.getByLabelText(/Añadir.*al carrito/i);
+    expect(addButton).toBeInTheDocument();
+  });
+
+  it('should call addItem and openCart when clicking add to cart button', () => {
+    render(<ProductCard product={mockProduct} />);
+    const addButton = screen.getByLabelText(/Añadir.*al carrito/i);
+    
+    fireEvent.click(addButton);
+    
+    expect(mockAddItem).toHaveBeenCalledWith(mockProduct);
+    expect(mockOpenCart).toHaveBeenCalledTimes(1);
+  });
+
+  it('should have accessible add to cart button', () => {
+    render(<ProductCard product={mockProduct} />);
+    const addButton = screen.getByLabelText('Añadir Test Product al carrito');
+    expect(addButton).toHaveAttribute('aria-label', 'Añadir Test Product al carrito');
   });
 });

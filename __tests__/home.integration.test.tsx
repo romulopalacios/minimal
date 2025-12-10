@@ -1,6 +1,26 @@
 import { render, screen } from '@testing-library/react';
 import Home from '@/app/page';
 
+// Mock CartContext
+jest.mock('@/context/CartContext', () => ({
+  useCart: () => ({
+    totalItems: 0,
+    openCart: jest.fn(),
+    addItem: jest.fn(),
+  }),
+}));
+
+// Mock WishlistContext
+jest.mock('@/context/WishlistContext', () => ({
+  useWishlist: () => ({
+    items: [],
+    itemCount: 0,
+    addToWishlist: jest.fn(),
+    removeFromWishlist: jest.fn(),
+    isInWishlist: jest.fn(),
+  }),
+}));
+
 // Mock next/link
 jest.mock('next/link', () => {
   return ({ children, href }: { children: React.ReactNode; href: string }) => {

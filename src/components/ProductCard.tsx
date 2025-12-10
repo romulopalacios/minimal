@@ -2,13 +2,16 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, Heart } from 'lucide-react';
 import type { ProductCardProps } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import { useCart } from '@/context/CartContext';
+import { useWishlist } from '@/context/WishlistContext';
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = false }) => {
   const { addItem, openCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+  const isFavorite = isInWishlist(product.id);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -17,12 +20,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
     openCart();
   };
 
+  const handleToggleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isFavorite) {
+      removeFromWishlist(product.id);
+    } else {
+      addToWishlist(product);
+    }
+  };
+
   return (
     <article className="group relative flex flex-col">
       {/* Image Container */}
       <a href={`/producto/${product.id}`} className="relative mb-4 block aspect-[4/5] overflow-hidden rounded-md bg-neutral-200">
         {product.isNew && (
-          <span className="absolute left-3 top-3 z-10 bg-white/90 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-900 backdrop-blur-sm">
+          <span className="absolute right-3 top-3 z-10 bg-white/90 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-900 backdrop-blur-sm">
             Nuevo
           </span>
         )}
@@ -34,6 +47,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="h-full w-full transform-gpu object-cover object-center transition-transform duration-700 ease-in-out group-hover:scale-110"
         />
+
+        {/* Wishlist Button - Always visible */}
+        <button
+          onClick={handleToggleWishlist}
+          className={`absolute left-3 top-3 z-20 rounded-full p-2 shadow-lg transition-all duration-300 ${
+            isFavorite
+              ? 'bg-red-500 text-white hover:bg-red-600'
+              : 'bg-white/90 text-neutral-900 backdrop-blur-sm hover:bg-white dark:bg-neutral-800/90 dark:text-white dark:hover:bg-neutral-800'
+          }`}
+          aria-label={isFavorite ? `Quitar ${product.name} de favoritos` : `Agregar ${product.name} a favoritos`}
+        >
+          <Heart size={16} fill={isFavorite ? 'currentColor' : 'none'} />
+        </button>
 
         {/* Quick Add Button - Appears on Hover */}
         <button

@@ -2,6 +2,30 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ProductCatalog } from '../ProductCatalog';
 import { PRODUCTS } from '@/data/products';
 
+// Mock CartContext
+jest.mock('@/context/CartContext', () => ({
+  useCart: () => ({
+    addItem: jest.fn(),
+    openCart: jest.fn(),
+  }),
+}));
+
+// Mock WishlistContext
+jest.mock('@/context/WishlistContext', () => ({
+  useWishlist: () => ({
+    items: [],
+    itemCount: 0,
+    addToWishlist: jest.fn(),
+    removeFromWishlist: jest.fn(),
+    isInWishlist: jest.fn(),
+  }),
+}));
+
+// Mock ThemeToggle
+jest.mock('../ThemeToggle', () => ({
+  ThemeToggle: () => <div>Theme Toggle Mock</div>,
+}));
+
 // Mock next/link
 jest.mock('next/link', () => {
   return ({ children, href }: { children: React.ReactNode; href: string }) => {

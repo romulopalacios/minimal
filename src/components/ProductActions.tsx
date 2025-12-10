@@ -2,6 +2,7 @@
 
 import { ShoppingCart, Heart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useWishlist } from '@/context/WishlistContext';
 import { Product } from '@/types';
 
 interface ProductActionsProps {
@@ -10,10 +11,20 @@ interface ProductActionsProps {
 
 export function ProductActions({ product }: ProductActionsProps) {
   const { addItem, openCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+  const isFavorite = isInWishlist(product.id);
 
   const handleAddToCart = () => {
     addItem(product);
     openCart();
+  };
+
+  const handleToggleWishlist = () => {
+    if (isFavorite) {
+      removeFromWishlist(product.id);
+    } else {
+      addToWishlist(product);
+    }
   };
 
   return (
@@ -27,8 +38,16 @@ export function ProductActions({ product }: ProductActionsProps) {
           Añadir al carrito
         </span>
       </button>
-      <button className="rounded-full border border-neutral-300 p-4 transition-all hover:bg-neutral-100 active:scale-95 dark:border-neutral-600 dark:hover:bg-neutral-800">
-        <Heart size={20} />
+      <button 
+        onClick={handleToggleWishlist}
+        className={`rounded-full p-4 transition-all active:scale-95 ${
+          isFavorite 
+            ? 'bg-red-500 text-white hover:bg-red-600' 
+            : 'border border-neutral-300 hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800'
+        }`}
+        title={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+      >
+        <Heart size={20} fill={isFavorite ? 'currentColor' : 'none'} />
       </button>
     </div>
   );

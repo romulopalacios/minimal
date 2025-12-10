@@ -2,6 +2,25 @@ import { render, screen } from '@testing-library/react';
 import ProductDetailPage, { generateStaticParams, generateMetadata } from '@/app/producto/[id]/page';
 import { getProductById } from '@/data/products';
 
+// Mock CartContext
+jest.mock('@/context/CartContext', () => ({
+  useCart: () => ({
+    addItem: jest.fn(),
+    openCart: jest.fn(),
+  }),
+}));
+
+// Mock WishlistContext
+jest.mock('@/context/WishlistContext', () => ({
+  useWishlist: () => ({
+    items: [],
+    itemCount: 0,
+    addToWishlist: jest.fn(),
+    removeFromWishlist: jest.fn(),
+    isInWishlist: jest.fn(),
+  }),
+}));
+
 // Mock next/link
 jest.mock('next/link', () => {
   return ({ children, href }: { children: React.ReactNode; href: string }) => {
@@ -21,7 +40,8 @@ describe('Product Detail Page Integration', () => {
     const Page = await ProductDetailPage({ params: mockParams });
     render(Page);
 
-    expect(screen.getByText('Sillón Eames Lounge')).toBeInTheDocument();
+    // Use getByRole for h1 heading to avoid breadcrumb duplication
+    expect(screen.getByRole('heading', { name: 'Sillón Eames Lounge', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Sala de Estar')).toBeInTheDocument();
     expect(screen.getByText('$1,200')).toBeInTheDocument();
   });
@@ -42,19 +62,12 @@ describe('Product Detail Page Integration', () => {
     expect(screen.getByText(/En stock/i)).toBeInTheDocument();
   });
 
-  it('should render back to catalog button', async () => {
+  it('should render breadcrumbs navigation', async () => {
     const Page = await ProductDetailPage({ params: mockParams });
     render(Page);
 
-    expect(screen.getByText('Volver al catálogo')).toBeInTheDocument();
-  });
-
-  it('should have back button with correct link', async () => {
-    const Page = await ProductDetailPage({ params: mockParams });
-    render(Page);
-
-    const backButton = screen.getByText('Volver al catálogo').closest('a');
-    expect(backButton).toHaveAttribute('href', '/');
+    // Check for breadcrumbs navigation
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
   });
 
   it('should render add to cart button', async () => {
@@ -94,7 +107,8 @@ describe('Product Detail Page Integration', () => {
     const Page = await ProductDetailPage({ params });
     render(Page);
 
-    expect(screen.getByText('Sofá Modular Beige')).toBeInTheDocument();
+    // Use getByRole to get the h1 heading specifically
+    expect(screen.getByRole('heading', { name: 'Sofá Modular Beige', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('$2,100')).toBeInTheDocument();
   });
 

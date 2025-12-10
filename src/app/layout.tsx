@@ -4,6 +4,7 @@ import './globals.css';
 import { CartProvider } from '@/context/CartContext';
 import { CartDrawer } from '@/components/CartDrawer';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { WishlistProvider } from '@/context/WishlistContext';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -64,10 +65,12 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-neutral-50 font-sans antialiased dark:bg-neutral-900">
         <ThemeProvider>
-          <CartProvider>
-            {children}
-            <CartDrawer />
-          </CartProvider>
+          <WishlistProvider>
+            <CartProvider>
+              {children}
+              <CartDrawer />
+            </CartProvider>
+          </WishlistProvider>
         </ThemeProvider>
       </body>
     </html>

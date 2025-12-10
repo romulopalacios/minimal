@@ -13,6 +13,22 @@ jest.mock('../ThemeToggle', () => ({
   ThemeToggle: () => <button>Theme Toggle</button>,
 }));
 
+// Mock CartContext
+jest.mock('@/context/CartContext', () => ({
+  useCart: () => ({
+    totalItems: 0,
+    openCart: jest.fn(),
+  }),
+}));
+
+// Mock WishlistContext
+jest.mock('@/context/WishlistContext', () => ({
+  useWishlist: () => ({
+    items: [],
+    itemCount: 0,
+  }),
+}));
+
 describe('Header', () => {
   it('should render logo/brand name', () => {
     render(<Header />);
@@ -60,5 +76,42 @@ describe('Header', () => {
     const { container } = render(<Header />);
     const header = container.querySelector('header');
     expect(header?.className).toContain('transition-all');
+  });
+
+  it('should render shopping cart button', () => {
+    render(<Header />);
+    const cartButton = screen.getByLabelText(/Carrito de compras/i);
+    expect(cartButton).toBeInTheDocument();
+  });
+
+  it('should not show cart badge when empty', () => {
+    render(<Header />);
+    const badge = screen.queryByText('0');
+    expect(badge).not.toBeInTheDocument();
+  });
+
+  it('should show mobile menu on button click', () => {
+    render(<Header />);
+    const menuButton = screen.getByLabelText('Toggle menu');
+    
+    fireEvent.click(menuButton);
+    
+    // Menu should be visible
+    expect(screen.getByText('Contactar')).toBeInTheDocument();
+  });
+
+  it('should render overlay when mobile menu is open', () => {
+    const { container } = render(<Header />);
+    const menuButton = screen.getByLabelText('Toggle menu');
+    
+    // Open menu
+    fireEvent.click(menuButton);
+    
+    // Verify menu is visible
+    expect(screen.getByText('Contactar')).toBeInTheDocument();
+    
+    // Verify overlay is rendered (it has aria-hidden="true")
+    const overlay = container.querySelector('[aria-hidden="true"]');
+    expect(overlay).not.toBeNull();
   });
 });

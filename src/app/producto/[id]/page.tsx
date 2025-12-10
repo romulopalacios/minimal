@@ -6,6 +6,9 @@ import { getProductById, PRODUCTS } from '@/data/products';
 import { formatPrice } from '@/lib/utils';
 import type { Metadata } from 'next';
 import { ProductActions } from '@/components/ProductActions';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 
 interface ProductPageProps {
   params: {
@@ -55,37 +58,39 @@ export default function ProductPage({ params }: ProductPageProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-neutral-50 pt-24 dark:bg-neutral-900">
-      <div className="container mx-auto px-6 py-12">
-        {/* Back Button */}
-        <Link
-          href="/"
-          className="mb-8 inline-flex items-center gap-2 text-sm text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-        >
-          <ArrowLeft size={16} />
-          Volver al catálogo
-        </Link>
+    <div>
+      <Header />
+      <main className="min-h-screen bg-neutral-50 pt-20 dark:bg-neutral-900">
+        <div className="container mx-auto px-6 py-8">
+          {/* Breadcrumbs */}
+          <Breadcrumbs
+            items={[
+              { label: 'Catálogo', href: '/#catalogo' },
+              { label: product.category, href: '/#catalogo' },
+              { label: product.name },
+            ]}
+          />
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-          {/* Image Section */}
-          <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-neutral-200 dark:bg-neutral-800">
-            {product.isNew && (
-              <span className="absolute left-4 top-4 z-10 bg-white/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-neutral-900 backdrop-blur-sm">
-                Nuevo
-              </span>
-            )}
-            <Image
-              src={product.image}
-              alt={product.name}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-            />
-          </div>
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
+            {/* Image Section */}
+            <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-neutral-200 dark:bg-neutral-800">
+              {product.isNew && (
+                <span className="absolute right-4 top-4 z-10 bg-white/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-neutral-900 backdrop-blur-sm">
+                  Nuevo
+                </span>
+              )}
+              <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
 
-          {/* Info Section */}
-          <div className="flex flex-col">
+            {/* Info Section */}
+            <div className="flex flex-col">
             <div className="mb-4">
               <p className="mb-2 text-sm text-neutral-500 dark:text-neutral-400">{product.category}</p>
               <h1 className="mb-4 text-4xl font-bold text-neutral-900 dark:text-white">
@@ -138,9 +143,9 @@ export default function ProductPage({ params }: ProductPageProps) {
             </div>
 
             {/* Actions */}
-            <div className="space-y-4">
+            <div className="mt-auto space-y-4">
               <ProductActions product={product} />
-              <button className="w-full rounded-full border border-neutral-300 p-4 transition-all hover:bg-neutral-100 active:scale-95 dark:border-neutral-600 dark:hover:bg-neutral-800">
+              <button className="w-full rounded-full border border-neutral-300 px-8 py-4 text-sm font-medium transition-all hover:bg-neutral-100 active:scale-95 dark:border-neutral-600 dark:hover:bg-neutral-800">
                 <span className="flex items-center justify-center gap-2">
                   <Share2 size={20} />
                   Compartir
@@ -148,15 +153,17 @@ export default function ProductPage({ params }: ProductPageProps) {
               </button>
             </div>
 
-            {/* Additional Info */}
-            <div className="mt-8 space-y-2 text-sm text-neutral-500 dark:text-neutral-400">
-              <p>• Entrega estimada: 5-7 días hábiles</p>
-              <p>• Devoluciones gratuitas hasta 30 días</p>
-              <p>• Atención al cliente: WhatsApp disponible</p>
+              {/* Additional Info */}
+              <div className="mt-8 space-y-2 text-sm text-neutral-500 dark:text-neutral-400">
+                <p>• Entrega estimada: 5-7 días hábiles</p>
+                <p>• Devoluciones gratuitas hasta 30 días</p>
+                <p>• Atención al cliente: WhatsApp disponible</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 }
