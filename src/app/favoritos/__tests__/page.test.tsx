@@ -84,9 +84,9 @@ describe('Favoritos Page', () => {
 
     render(<FavoritosPage />);
 
-    expect(screen.getByText('No tienes favoritos aún')).toBeInTheDocument();
-    expect(screen.getByText(/Explora nuestros productos/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /ver productos/i })).toBeInTheDocument();
+    expect(screen.getByText('Tu lista de favoritos está vacía')).toBeInTheDocument();
+    expect(screen.getByText(/Explora nuestro catálogo/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /ver catálogo/i })).toBeInTheDocument();
   });
 
   it('should display correct item count in empty state', () => {
@@ -97,7 +97,7 @@ describe('Favoritos Page', () => {
 
     render(<FavoritosPage />);
 
-    expect(screen.getByText('0 productos')).toBeInTheDocument();
+    expect(screen.getByText('Aún no has agregado productos a tu lista de favoritos')).toBeInTheDocument();
   });
 
   it('should display wishlist items when present', () => {
@@ -121,7 +121,7 @@ describe('Favoritos Page', () => {
 
     render(<FavoritosPage />);
 
-    expect(screen.getByText('3 productos')).toBeInTheDocument();
+    expect(screen.getByText('3 productos en tu lista de deseos')).toBeInTheDocument();
   });
 
   it('should display singular "producto" for one item', () => {
@@ -132,7 +132,7 @@ describe('Favoritos Page', () => {
 
     render(<FavoritosPage />);
 
-    expect(screen.getByText('1 producto')).toBeInTheDocument();
+    expect(screen.getByText('1 producto en tu lista de deseos')).toBeInTheDocument();
   });
 
   it('should display page title', () => {

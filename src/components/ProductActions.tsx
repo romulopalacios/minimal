@@ -3,6 +3,7 @@
 import { ShoppingCart, Heart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { useToast } from '@/context/ToastContext';
 import { Product } from '@/types';
 
 interface ProductActionsProps {
@@ -12,18 +13,22 @@ interface ProductActionsProps {
 export function ProductActions({ product }: ProductActionsProps) {
   const { addItem, openCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+  const { success } = useToast();
   const isFavorite = isInWishlist(product.id);
 
   const handleAddToCart = () => {
     addItem(product);
+    success(`${product.name} añadido al carrito`);
     openCart();
   };
 
   const handleToggleWishlist = () => {
     if (isFavorite) {
       removeFromWishlist(product.id);
+      success(`${product.name} eliminado de favoritos`);
     } else {
       addToWishlist(product);
+      success(`${product.name} añadido a favoritos`);
     }
   };
 

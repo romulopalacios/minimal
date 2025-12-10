@@ -7,16 +7,19 @@ import type { ProductCardProps } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { useToast } from '@/context/ToastContext';
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = false }) => {
   const { addItem, openCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+  const { success } = useToast();
   const isFavorite = isInWishlist(product.id);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     addItem(product);
+    success(`${product.name} añadido al carrito`);
     openCart();
   };
 
@@ -25,8 +28,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
     e.stopPropagation();
     if (isFavorite) {
       removeFromWishlist(product.id);
+      success('Eliminado de favoritos');
     } else {
       addToWishlist(product);
+      success('Añadido a favoritos');
     }
   };
 

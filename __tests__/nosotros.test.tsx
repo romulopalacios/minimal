@@ -5,6 +5,7 @@ import NosotrosPage from '@/app/nosotros/page';
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { ToastProvider } from '@/context/ToastContext';
 
 // Mock Next.js navigation
 jest.mock('next/navigation', () => ({
@@ -27,9 +28,11 @@ jest.mock('next/image', () => ({
 
 const AllProviders = ({ children }: { children: React.ReactNode }) => (
   <ThemeProvider>
-    <CartProvider>
-      <WishlistProvider>{children}</WishlistProvider>
-    </CartProvider>
+    <ToastProvider>
+      <CartProvider>
+        <WishlistProvider>{children}</WishlistProvider>
+      </CartProvider>
+    </ToastProvider>
   </ThemeProvider>
 );
 

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import ProductDetailPage, { generateStaticParams, generateMetadata } from '@/app/producto/[id]/page';
 import { getProductById } from '@/data/products';
+import { ToastProvider } from '@/context/ToastContext';
 
 // Mock CartContext
 jest.mock('@/context/CartContext', () => ({
@@ -28,6 +29,11 @@ jest.mock('next/link', () => {
   };
 });
 
+// Helper to render with Toast provider
+const renderWithProviders = (component: React.ReactElement) => {
+  return render(<ToastProvider>{component}</ToastProvider>);
+};
+
 // Mock next/navigation
 jest.mock('next/navigation', () => ({
   notFound: jest.fn(),
@@ -38,17 +44,19 @@ describe('Product Detail Page Integration', () => {
 
   it('should render product details for valid ID', async () => {
     const Page = await ProductDetailPage({ params: mockParams });
-    render(Page);
+    renderWithProviders(Page);
 
     // Use getByRole for h1 heading to avoid breadcrumb duplication
     expect(screen.getByRole('heading', { name: 'Sillón Eames Lounge', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText('Sala de Estar')).toBeInTheDocument();
+    // Check for category, which may appear in multiple places (breadcrumbs and category label)
+    const salaDeEstarElements = screen.getAllByText('Sala de Estar');
+    expect(salaDeEstarElements.length).toBeGreaterThan(0);
     expect(screen.getByText('$1,200')).toBeInTheDocument();
   });
 
   it('should render product description', async () => {
     const Page = await ProductDetailPage({ params: mockParams });
-    render(Page);
+    renderWithProviders(Page);
 
     expect(
       screen.getByText(/Icónico sillón de diseño con estructura/i)
@@ -57,14 +65,14 @@ describe('Product Detail Page Integration', () => {
 
   it('should render stock information', async () => {
     const Page = await ProductDetailPage({ params: mockParams });
-    render(Page);
+    renderWithProviders(Page);
 
     expect(screen.getByText(/En stock/i)).toBeInTheDocument();
   });
 
   it('should render breadcrumbs navigation', async () => {
     const Page = await ProductDetailPage({ params: mockParams });
-    render(Page);
+    renderWithProviders(Page);
 
     // Check for breadcrumbs navigation
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
@@ -72,7 +80,7 @@ describe('Product Detail Page Integration', () => {
 
   it('should render add to cart button', async () => {
     const Page = await ProductDetailPage({ params: mockParams });
-    render(Page);
+    renderWithProviders(Page);
 
     const addButton = screen.getByRole('button', { name: /Añadir al carrito/i });
     expect(addButton).toBeInTheDocument();
@@ -105,7 +113,7 @@ describe('Product Detail Page Integration', () => {
   it('should handle different product IDs', async () => {
     const params = { id: '5' };
     const Page = await ProductDetailPage({ params });
-    render(Page);
+    renderWithProviders(Page);
 
     // Use getByRole to get the h1 heading specifically
     expect(screen.getByRole('heading', { name: 'Sofá Modular Beige', level: 1 })).toBeInTheDocument();
@@ -115,7 +123,7 @@ describe('Product Detail Page Integration', () => {
   it('should show "Nuevo" badge for new products', async () => {
     const params = { id: '1' }; // Sillón Eames is new
     const Page = await ProductDetailPage({ params });
-    render(Page);
+    renderWithProviders(Page);
 
     expect(screen.getByText('Nuevo')).toBeInTheDocument();
   });
@@ -123,7 +131,7 @@ describe('Product Detail Page Integration', () => {
   it('should not show "Nuevo" badge for regular products', async () => {
     const params = { id: '2' }; // Mesa de Centro is not new
     const Page = await ProductDetailPage({ params });
-    render(Page);
+    renderWithProviders(Page);
 
     expect(screen.queryByText('Nuevo')).not.toBeInTheDocument();
   });

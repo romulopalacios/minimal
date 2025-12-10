@@ -1,26 +1,32 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Footer } from '../Footer';
+import { ToastProvider } from '@/context/ToastContext';
+
+// Helper to render with Toast provider
+const renderWithProviders = (component: React.ReactElement) => {
+  return render(<ToastProvider>{component}</ToastProvider>);
+};
 
 describe('Footer', () => {
   it('should render company name', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     expect(screen.getByText('MOBILIARIO.')).toBeInTheDocument();
   });
 
   it('should render company description', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     expect(
       screen.getByText(/Elevando el estándar del diseño interior/i)
     ).toBeInTheDocument();
   });
 
   it('should render Explorar section', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     expect(screen.getByText('Explorar')).toBeInTheDocument();
   });
 
   it('should render all explore links', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     expect(screen.getByText('Sofás')).toBeInTheDocument();
     expect(screen.getByText('Mesas')).toBeInTheDocument();
     expect(screen.getByText('Iluminación')).toBeInTheDocument();
@@ -28,7 +34,7 @@ describe('Footer', () => {
   });
 
   it('should render Compañía section', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     expect(screen.getByText('Compañía')).toBeInTheDocument();
     expect(screen.getByText('Sobre Nosotros')).toBeInTheDocument();
     expect(screen.getByText('Showrooms')).toBeInTheDocument();
@@ -36,7 +42,7 @@ describe('Footer', () => {
   });
 
   it('should render Newsletter section', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     expect(screen.getByText('Newsletter')).toBeInTheDocument();
     expect(
       screen.getByText(/Recibe actualizaciones sobre nuevos lanzamientos/i)
@@ -44,20 +50,20 @@ describe('Footer', () => {
   });
 
   it('should render email input field', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     const input = screen.getByPlaceholderText(/Email/i);
     expect(input).toBeInTheDocument();
     expect(input).toHaveAttribute('type', 'email');
   });
 
   it('should render subscribe button', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     const button = screen.getByRole('button', { name: /OK/i });
     expect(button).toBeInTheDocument();
   });
 
   it('should handle form submission', async () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     const input = screen.getByPlaceholderText(/Email/i);
     const button = screen.getByRole('button', { name: /OK/i });
 
@@ -71,7 +77,7 @@ describe('Footer', () => {
   });
 
   it('should render copyright text', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     const currentYear = new Date().getFullYear();
     expect(
       screen.getByText(new RegExp(`${currentYear} Mobiliario Minimal`, 'i'))
@@ -79,13 +85,13 @@ describe('Footer', () => {
   });
 
   it('should render privacy and terms links', () => {
-    render(<Footer />);
+    renderWithProviders(<Footer />);
     expect(screen.getByText('Privacidad')).toBeInTheDocument();
     expect(screen.getByText('Términos')).toBeInTheDocument();
   });
 
   it('should have proper layout structure', () => {
-    const { container } = render(<Footer />);
+    const { container } = renderWithProviders(<Footer />);
     const footer = container.querySelector('footer');
     expect(footer).toBeInTheDocument();
     expect(footer).toHaveClass('bg-neutral-900');

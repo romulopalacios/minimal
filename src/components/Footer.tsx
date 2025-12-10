@@ -1,9 +1,34 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import { useToast } from '@/context/ToastContext';
 
 export const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
+  const { success, error } = useToast();
+  const [email, setEmail] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+
+    // Validar email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      error('Por favor ingresa un email válido');
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    // Simular envío (reemplazar con API real)
+    setTimeout(() => {
+      success('¡Suscripción exitosa! Revisa tu email.');
+      setEmail('');
+      setIsSubmitting(false);
+    }, 1000);
+  };
 
   return (
     <footer className="bg-neutral-900 py-16 text-white dark:bg-black">
@@ -75,18 +100,23 @@ export const Footer: React.FC = () => {
             <p className="mb-4 text-xs text-neutral-500">
               Recibe actualizaciones sobre nuevos lanzamientos.
             </p>
-            <form className="flex" onSubmit={(e) => e.preventDefault()}>
+            <form className="flex" onSubmit={handleNewsletterSubmit}>
               <input
                 type="email"
-                placeholder="Email"
-                className="w-full border-none bg-neutral-800 px-4 py-2 text-sm text-white focus:ring-1 focus:ring-white"
+                placeholder="tu@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isSubmitting}
+                className="w-full border-none bg-neutral-800 px-4 py-2 text-sm text-white placeholder:text-neutral-500 focus:ring-1 focus:ring-white disabled:opacity-50"
                 aria-label="Email para newsletter"
+                required
               />
               <button
                 type="submit"
-                className="bg-white px-4 py-2 text-sm font-bold text-black hover:bg-neutral-200"
+                disabled={isSubmitting}
+                className="bg-white px-4 py-2 text-sm font-bold text-black transition-colors hover:bg-neutral-200 disabled:opacity-50"
               >
-                OK
+                {isSubmitting ? '...' : 'OK'}
               </button>
             </form>
           </div>

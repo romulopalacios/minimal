@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ProductCatalog } from '../ProductCatalog';
 import { PRODUCTS } from '@/data/products';
+import { ToastProvider } from '@/context/ToastContext';
 
 // Mock CartContext
 jest.mock('@/context/CartContext', () => ({
@@ -33,9 +34,14 @@ jest.mock('next/link', () => {
   };
 });
 
+// Helper to render with Toast provider
+const renderWithProviders = (component: React.ReactElement) => {
+  return render(<ToastProvider>{component}</ToastProvider>);
+};
+
 describe('ProductCatalog', () => {
   it('should render all products initially', () => {
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     // Check that all products are rendered
     expect(screen.getByText('Sillón Eames Lounge')).toBeInTheDocument();
     expect(screen.getByText('Mesa de Centro Nogal')).toBeInTheDocument();
@@ -43,7 +49,7 @@ describe('ProductCatalog', () => {
   });
 
   it('should render category filter buttons', () => {
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     expect(screen.getByRole('button', { name: 'Todos' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sala de Estar' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Comedor' })).toBeInTheDocument();
@@ -51,13 +57,13 @@ describe('ProductCatalog', () => {
   });
 
   it('should render search input', () => {
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     const searchInput = screen.getByPlaceholderText(/Buscar productos/i);
     expect(searchInput).toBeInTheDocument();
   });
 
   it('should filter products by category', async () => {
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     
     const salaButton = screen.getByRole('button', { name: 'Sala de Estar' });
     fireEvent.click(salaButton);
@@ -71,7 +77,7 @@ describe('ProductCatalog', () => {
   });
 
   it('should show all products when "Todos" is clicked', async () => {
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     
     // First filter by a category
     const salaButton = screen.getByRole('button', { name: 'Sala de Estar' });
@@ -92,7 +98,7 @@ describe('ProductCatalog', () => {
 
   it('should filter products by search term', async () => {
     jest.useFakeTimers();
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     
     const searchInput = screen.getByPlaceholderText(/Buscar productos/i);
     fireEvent.change(searchInput, { target: { value: 'Lámpara' } });
@@ -111,7 +117,7 @@ describe('ProductCatalog', () => {
 
   it('should show no results message when search has no matches', async () => {
     jest.useFakeTimers();
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     
     const searchInput = screen.getByPlaceholderText(/Buscar productos/i);
     fireEvent.change(searchInput, { target: { value: 'producto inexistente xyz' } });
@@ -128,7 +134,7 @@ describe('ProductCatalog', () => {
 
   it('should clear search when input is emptied', async () => {
     jest.useFakeTimers();
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     
     const searchInput = screen.getByPlaceholderText(/Buscar productos/i) as HTMLInputElement;
     
@@ -154,7 +160,7 @@ describe('ProductCatalog', () => {
 
   it('should combine category filter and search', async () => {
     jest.useFakeTimers();
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     
     // Filter by Iluminación
     const iluminacionButton = screen.getByRole('button', { name: 'Iluminación' });
@@ -178,14 +184,14 @@ describe('ProductCatalog', () => {
   });
 
   it('should highlight active category button', () => {
-    render(<ProductCatalog />);
+    renderWithProviders(<ProductCatalog />);
     
     const todosButton = screen.getByRole('button', { name: 'Todos' });
     expect(todosButton).toHaveClass('bg-neutral-900');
   });
 
   it('should render product grid layout', () => {
-    const { container } = render(<ProductCatalog />);
+    const { container } = renderWithProviders(<ProductCatalog />);
     const grid = container.querySelector('.grid');
     expect(grid).toBeInTheDocument();
   });
